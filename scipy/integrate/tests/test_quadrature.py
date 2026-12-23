@@ -211,6 +211,16 @@ class TestSimpson:
         expected = simpson(xp.asarray(y, dtype=xpx.default_dtype(xp)), axis=-1)
         xp_assert_equal(result, expected)
 
+    @pytest.mark.parametrize('shape, axis', [((1,), 0), ((1, 1), 0), ((1, 1), -1),
+                                             ((2, 1), -1), ((1, 1, 1), 1)])
+    def test_simpson_single_point(self, shape, axis, xp):
+        # gh-27373: the integral over a single point is zero, also with `x`
+        y = xp.ones(shape)
+        expected = xp.zeros(np.delete(shape, axis).tolist())
+        xp_assert_equal(simpson(y, axis=axis), expected)
+        xp_assert_equal(simpson(y, x=xp.ones(1), axis=axis), expected)
+        xp_assert_equal(simpson(y, x=xp.ones(shape), axis=axis), expected)
+
 
 @make_xp_test_case(cumulative_trapezoid)
 class TestCumulative_trapezoid:
